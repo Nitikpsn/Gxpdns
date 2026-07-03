@@ -4,14 +4,19 @@ import os
 BANNED_FILE = "banned_domains.txt"
 LOG_FILE = "blocked_attempts.txt"
 
+# Global dictionary to track live metrics
+metrics = {
+    "total_checked": 0,
+    "allowed": 0,
+    "blocked": 0
+}
+
 def load_banned_strings():
     """Reads the banned keywords from an external file."""
     if not os.path.exists(BANNED_FILE):
-        # Fallback if file doesn't exist yet
         return ["malware", "phishing-scam", "free-robux"]
         
     with open(BANNED_FILE, "r") as file:
-        # Read lines, strip whitespace, and filter out empty lines
         return [line.strip().lower() for line in file if line.strip()]
 
 def log_blocked_attempt(requested_url):
@@ -22,6 +27,7 @@ def log_blocked_attempt(requested_url):
 
 def filter_url(requested_url, banned_list):
     """Parses and checks if the incoming URL contains any malicious strings."""
+    metrics["total_checked"] += 1
     clean_url = requested_url.lower().strip()
     
     if clean_url.startswith("https://"):
@@ -33,35 +39,50 @@ def filter_url(requested_url, banned_list):
         if banned in clean_url:
             print(f"🛑 [ALERT] Access Denied: '{requested_url}' matches '{banned}'!")
             log_blocked_attempt(requested_url)
+            metrics["blocked"] += 1
             return False
             
     print(f"✅ [ALLOWED] Access Granted: '{requested_url}'.")
+    metrics["allowed"] += 1
     return True
+
+def print_dashboard_summary():
+    """Prints the final session performance metrics."""
+    print("\n" + "=" * 45)
+    print("      📊 Gxpdns Session Dashboard Summary     ")
+    print("=" * 45)
+    print(f" Total URLs Scanned : {metrics['total_checked']}")
+    print(f" Safe URLs Allowed  : {metrics['allowed']}")
+    print(f" Threats Intercepted: {metrics['blocked']}")
+    
+    # Calculate block rate percentage safely
+    if metrics["total_checked"] > 0:
+        block_rate = (metrics["blocked"] / metrics["total_checked"]) * 100
+        print(f" Threat Mitigation  : {block_rate:.1f}% of traffic blocked")
+    else:
+        print(" Threat Mitigation  : 0% (No traffic evaluated)")
+    print("=" * 45)
 
 if __name__ == "__main__":
     print("=" * 45)
     print("      🛡️ Gxpdns Internal Filter Active 🛡️      ")
     print("=" * 45)
     
-    # Load rules from file
     banned_keywords = load_banned_strings()
     print(f"Loaded {len(banned_keywords)} security rules from {BANNED_FILE}.\n")
     print("Type a URL to test it, or type 'exit' to quit.\n")
     
     while True:
-        # Accept live user input
         user_input = input("Enter URL to check: ").strip()
         
-        # Check for exit command
         if user_input.lower() == 'exit':
+            print_dashboard_summary()
             print("\nShutting down Gxpdns filter. Stay safe!")
             break
             
-        # Skip empty inputs
         if not user_input:
             continue
             
-        # Process the URL
         print("-" * 45)
         filter_url(user_input, banned_keywords)
         print("-" * 45)
