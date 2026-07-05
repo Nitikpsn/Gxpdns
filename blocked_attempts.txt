@@ -3,3 +3,5 @@
 [2026-07-02 23:22:14] BLOCKED: http://free-robux-scam.xyz
 [2026-07-02 23:27:44] BLOCKED: my-free-robux-scam.com
 [2026-07-03 22:24:30] BLOCKED: free-robuxm.com
+[2026-07-05 15:25:03] BLOCKED: http://shady-site.xyz/login (Reason: Banned TLD .xyz)
+[2026-07-05 15:25:03] BLOCKED: free-robux.ru (Reason: Keyword match: free-robux)
