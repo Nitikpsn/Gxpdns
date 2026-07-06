@@ -1,6 +1,6 @@
 # Gxpdns Internal URL Filter
 
-A lightweight python script that acts as an internal network filter to catch and block malicious traffic before it hits your network. Perfect for cybersecurity tracks at hackathons.
+A lightweight python script that acts as an internal network filter to catch and block malicious traffic before it hits your network.
 
 ## What it does
 
@@ -23,7 +23,8 @@ This tool simulates a real time network firewall. It reads incoming address requ
 
 Create a file named banned_domains.txt and add malicious keywords line by line.
 
-Run the script in your terminal using python3
+Run the script in your terminal:
 
 ```bash
 python3 gxp_dns_filter.py
+```
