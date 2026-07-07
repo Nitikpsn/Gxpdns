@@ -74,22 +74,51 @@ def filter_url(requested_url, banned_list):
     metrics["allowed"] += 1
     return True
 
+def _count_log_entries():
+    if not os.path.exists(LOG_FILE):
+        return 0
+    with open(LOG_FILE, "r") as f:
+        return sum(1 for line in f if line.strip())
+
+def _bar(value, max_val, width=20):
+    if max_val == 0:
+        return "░" * width
+    filled = int((value / max_val) * width)
+    return "█" * filled + "░" * (width - filled)
+
 def print_dashboard_summary():
-    print("\n" + "=" * 45)
-    print("      \U0001f4ca Gxpdns Session Dashboard Summary     ")
-    print("=" * 45)
-    print(f" Total URLs Scanned : {metrics['total_checked']}")
-    print(f" Safe URLs Allowed  : {metrics['allowed']}")
-    print(f" Threats Intercepted: {metrics['blocked']}")
-    if metrics["rate_limited"]:
-        print(f" Rate Limited       : {metrics['rate_limited']}")
+    from datetime import datetime as dt
+
+    log_count = _count_log_entries()
+    session_visitors = metrics["total_checked"]
+    peak = max(metrics["allowed"], metrics["blocked"], metrics["rate_limited"], 1)
+
+    print("\n" + "╔" + "═" * 48 + "╗")
+    print("║         Gxpdns Visitor Analytics Panel          ║")
+    print("╠" + "═" * 48 + "╣")
+    print(f"║  [i] Total Visitors (URLs Scanned)  : {metrics['total_checked']:<5}              ║")
+    print(f"║  [*] Allowed Visitors               : {metrics['allowed']:<5}              ║")
+    print(f"║  [X] Blocked Visitors               : {metrics['blocked']:<5}              ║")
+    print(f"║  [!] Rate Limited                   : {metrics['rate_limited']:<5}              ║")
+    print(f"║  [#] Log Entries (blocked_attempts) : {log_count:<5}              ║")
+    print("╠" + "═" * 48 + "╣")
+    print("║  Traffic Breakdown:                                  ║")
+    print(f"║  Allowed  {_bar(metrics['allowed'], peak)}  {metrics['allowed']}               ║")
+    print(f"║  Blocked  {_bar(metrics['blocked'], peak)}  {metrics['blocked']}               ║")
+    print(f"║  Limited  {_bar(metrics['rate_limited'], peak)}  {metrics['rate_limited']}               ║")
+    print("╠" + "═" * 48 + "╣")
 
     if metrics["total_checked"] > 0:
         block_rate = (metrics["blocked"] / metrics["total_checked"]) * 100
-        print(f" Threat Mitigation  : {block_rate:.1f}% of traffic blocked")
+        allow_rate = (metrics["allowed"] / metrics["total_checked"]) * 100
+        print(f"║  Block Rate  : {block_rate:>6.1f}%                                  ║")
+        print(f"║  Allow Rate  : {allow_rate:>6.1f}%                                  ║")
     else:
-        print(" Threat Mitigation  : 0% (No traffic evaluated)")
-    print("=" * 45)
+        print(f"║  Block Rate  :   0.0%                                  ║")
+        print(f"║  Allow Rate  :   0.0%                                  ║")
+
+    print(f"║  Report generated: {dt.now().strftime('%Y-%m-%d %H:%M:%S')}             ║")
+    print("╚" + "═" * 48 + "╝")
 
 if __name__ == "__main__":
     print("=" * 45)
@@ -105,10 +134,16 @@ if __name__ == "__main__":
     while True:
         user_input = input("Enter URL to check: ").strip()
 
-        if user_input.lower() == 'exit':
+        cmd = user_input.lower()
+
+        if cmd == 'exit':
             print_dashboard_summary()
             print("\nShutting down Gxpdns filter. Stay safe!")
             break
+
+        if cmd == 'panel' or cmd == 'stats':
+            print_dashboard_summary()
+            continue
 
         if not user_input:
             continue
